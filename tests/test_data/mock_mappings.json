@@ -1,0 +1,273 @@
+{
+  "mappings": [
+    {
+      "t_type_name": "Inh_Pvalb_Chandelier",
+      "t_type_id": "CS202210140_456",
+      "mappings": [
+        {
+          "mapped_type_name": "Chandelier Cell",
+          "synonyms": [
+            "Axo-axonic Cell",
+            "Parvalbumin Chandelier Interneuron"
+          ],
+          "evidence": [
+            {
+              "type": "marker",
+              "value": "Pvalb",
+              "supporting_references": [
+                {
+                  "miniref": "Lewis et al., 2022",
+                  "title": "Parvalbumin expression defines distinct interneuron subtypes in mouse cortex",
+                  "authors": "Lewis, D.A., Hashimoto, T., & Volk, D.W.",
+                  "pmid": "35123456",
+                  "doi": "10.1038/s41586-022-12345",
+                  "year": 2022,
+                  "journal": "Nature"
+                }
+              ]
+            },
+            {
+              "type": "marker",
+              "value": "Kcnc1",
+              "supporting_references": [
+                {
+                  "miniref": "Rudy et al., 2011"
+                }
+              ]
+            },
+            {
+              "type": "location",
+              "value": "Cortical layers 2-6",
+              "supporting_references": [
+                {
+                  "miniref": "Somogyi et al., 1998"
+                }
+              ]
+            },
+            {
+              "type": "neurotransmitter",
+              "value": "GABA",
+              "supporting_references": [
+                {
+                  "miniref": "Freund & Katona, 2007"
+                }
+              ]
+            }
+          ],
+          "contradictory_evidence": [
+            {
+              "type": "marker",
+              "value": "Slc17a7",
+              "supporting_references": [
+                {
+                  "miniref": "Anderson et al., 2020"
+                }
+              ]
+            }
+          ],
+          "further_analysis": [
+            {
+              "analysis_description": "Compare expression profiles of fast-spiking interneuron markers (Pvalb, Kcnc1, Kcnip1) between this T-type and established chandelier cell datasets",
+              "supporting_results": "High correlation (>0.8) with known chandelier cell marker expression profiles and enrichment of fast-spiking markers",
+              "contradicting_results": "Low correlation (<0.5) with chandelier markers or high expression of other interneuron subtype markers",
+              "additional_data_sources": [
+                "Allen Brain Institute Cell Types Database",
+                "Tasic et al. 2018 cortical interneuron dataset"
+              ]
+            },
+            {
+              "analysis_description": "Spatial analysis of axon terminal targeting patterns using high-resolution spatial transcriptomics to identify initial segment-specific targeting",
+              "supporting_results": "Spatial clustering of axon terminals at pyramidal neuron initial segments",
+              "contradicting_results": "Random or dendritic targeting patterns inconsistent with chandelier morphology"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t_type_name": "Exc_L5_IT_Cdh13",
+      "t_type_id": "CS202210140_789",
+      "mappings": [
+        {
+          "mapped_type_name": "Layer 5 Intratelencephalic Pyramidal Neuron",
+          "synonyms": [
+            "L5 IT Pyramidal Cell",
+            "Layer 5 Corticocortical Projection Neuron"
+          ],
+          "evidence": [
+            {
+              "type": "marker",
+              "value": "Slc17a7",
+              "supporting_references": [
+                {
+                  "miniref": "Zeng et al., 2012"
+                }
+              ]
+            },
+            {
+              "type": "marker",
+              "value": "Cdh13",
+              "supporting_references": [
+                {
+                  "miniref": "Tasic et al., 2018"
+                }
+              ]
+            },
+            {
+              "type": "marker",
+              "value": "Rorb",
+              "supporting_references": [
+                {
+                  "miniref": "Harris et al., 2019"
+                }
+              ]
+            },
+            {
+              "type": "location",
+              "value": "Cortical layer 5",
+              "supporting_references": [
+                {
+                  "miniref": "Economo et al., 2018"
+                }
+              ]
+            },
+            {
+              "type": "neurotransmitter",
+              "value": "Glutamate"
+            },
+            {
+              "type": "annotation_transfer",
+              "value": "L5 IT from Allen Brain Atlas",
+              "supporting_references": [
+                {
+                  "miniref": "Yao et al., 2021",
+                  "title": "A taxonomy of transcriptomic cell types across the isocortex and hippocampal formation",
+                  "authors": "Yao, Z., van Velthoven, C.T.J., Nguyen, T.N., et al.",
+                  "pmid": "34616064",
+                  "doi": "10.1016/j.cell.2021.04.021",
+                  "year": 2021,
+                  "journal": "Cell"
+                }
+              ]
+            }
+          ],
+          "further_analysis": [
+            {
+              "analysis_description": "Differential gene expression analysis comparing this T-type to L5 PT neurons to confirm IT vs PT identity",
+              "supporting_results": "Enrichment of IT-specific markers (Rorb, Cdh13) and depletion of PT-specific markers (Bcl11b, Fezf2)",
+              "contradicting_results": "High expression of PT markers or lack of IT marker enrichment",
+              "additional_data_sources": [
+                "Economo et al. 2018 L5 subtype dataset",
+                "Kim et al. 2015 projection neuron classification"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t_type_name": "MSN_D1_Drd1",
+      "t_type_id": "STR_001",
+      "mappings": [
+        {
+          "mapped_type_name": "D1 Receptor Medium Spiny Neuron",
+          "synonyms": [
+            "D1 MSN",
+            "Direct Pathway MSN",
+            "Striatonigral Neuron"
+          ],
+          "evidence": [
+            {
+              "type": "marker",
+              "value": "Drd1",
+              "supporting_references": [
+                {
+                  "miniref": "Gerfen et al., 1990"
+                }
+              ]
+            },
+            {
+              "type": "marker",
+              "value": "Pdyn",
+              "supporting_references": [
+                {
+                  "miniref": "Crittenden et al., 2016"
+                }
+              ]
+            },
+            {
+              "type": "marker",
+              "value": "Tac1",
+              "supporting_references": [
+                {
+                  "miniref": "Saunders et al., 2018"
+                }
+              ]
+            },
+            {
+              "type": "location",
+              "value": "Striatum",
+              "supporting_references": [
+                {
+                  "miniref": "Kreitzer & Malenka, 2008"
+                }
+              ]
+            },
+            {
+              "type": "neurotransmitter",
+              "value": "GABA"
+            },
+            {
+              "type": "neuropeptide",
+              "value": "Dynorphin",
+              "supporting_references": [
+                {
+                  "miniref": "Gerfen & Surmeier, 2011"
+                }
+              ]
+            },
+            {
+              "type": "neuropeptide",
+              "value": "Substance P",
+              "supporting_references": [
+                {
+                  "miniref": "Gerfen & Surmeier, 2011"
+                }
+              ]
+            }
+          ],
+          "contradictory_evidence": [
+            {
+              "type": "marker",
+              "value": "Drd2",
+              "supporting_references": [
+                {
+                  "miniref": "Saunders et al., 2018"
+                }
+              ]
+            }
+          ],
+          "further_analysis": [
+            {
+              "analysis_description": "Examine mutual exclusivity of D1 and D2 receptor expression to confirm MSN subtype identity",
+              "supporting_results": "High Drd1 expression with minimal or absent Drd2 expression",
+              "contradicting_results": "Co-expression of Drd1 and Drd2 or predominant Drd2 expression",
+              "additional_data_sources": [
+                "Saunders et al. 2018 striatal cell atlas",
+                "Gokce et al. 2016 striatal transcriptomics"
+              ]
+            },
+            {
+              "analysis_description": "Neuropeptide co-expression analysis to validate direct pathway identity",
+              "supporting_results": "Co-expression of Pdyn (dynorphin) and Tac1 (substance P) with Drd1",
+              "contradicting_results": "Expression of Penk (enkephalin) without substance P/dynorphin",
+              "additional_data_sources": [
+                "Crittenden et al. 2016 neuropeptide mapping"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cellector.org/schema/celltype_mapping.json",
+  "title": "Cell Type Mapping Schema",
+  "description": "Schema for mapping transcriptomic cell types to classical cell types with evidence and analysis suggestions",
+  "type": "object",
+  "properties": {
+    "mappings": {
+      "type": "array",
+      "description": "Collection of cell type mappings from transcriptomic to classical types",
+      "items": {
+        "$ref": "#/definitions/CellTypeMapping"
+      }
+    }
+  },
+  "required": ["mappings"],
+  "definitions": {
+    "CellTypeMapping": {
+      "type": "object",
+      "description": "A single transcriptomic cell type with its potential classical cell type mappings",
+      "properties": {
+        "t_type_name": {
+          "type": "string",
+          "description": "Name of the transcriptomic cell type (T-type) being mapped. Should be descriptive and match source annotation nomenclature."
+        },
+        "t_type_id": {
+          "type": ["string", "null"],
+          "description": "Unique identifier for the transcriptomic cell type if available (e.g., from cell ontology, Allen Brain Atlas, or dataset-specific ID)"
+        },
+        "mappings": {
+          "type": "array",
+          "description": "List of potential classical cell type mappings for this transcriptomic type",
+          "items": {
+            "$ref": "#/definitions/ClassicalTypeMapping"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["t_type_name", "mappings"]
+    },
+    "ClassicalTypeMapping": {
+      "type": "object",
+      "description": "A potential mapping to a classical cell type with supporting evidence",
+      "properties": {
+        "mapped_type_name": {
+          "type": "string",
+          "description": "Name of the classical cell type this transcriptomic type maps to. Use established nomenclature from neuroanatomy literature."
+        },
+        "synonyms": {
+          "type": "array",
+          "description": "Alternative names or synonyms for this classical cell type found in literature",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "description": "Supporting evidence for this mapping from various data sources",
+          "items": {
+            "$ref": "#/definitions/Evidence"
+          },
+          "minItems": 1
+        },
+        "contradictory_evidence": {
+          "type": "array",
+          "description": "Evidence that contradicts or challenges this mapping",
+          "items": {
+            "$ref": "#/definitions/Evidence"
+          }
+        },
+        "further_analysis": {
+          "type": "array",
+          "description": "Suggested analyses to validate or refute this mapping using available transcriptomic data",
+          "items": {
+            "$ref": "#/definitions/SuggestedAnalysis"
+          }
+        }
+      },
+      "required": ["mapped_type_name", "evidence"]
+    },
+    "Evidence": {
+      "type": "object",
+      "description": "A piece of evidence supporting or contradicting a cell type mapping",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["marker", "location", "neurotransmitter", "neuropeptide", "annotation_transfer"],
+          "description": "Category of evidence from transcriptomic data: marker=gene expression level/pattern, location=spatial position from spatial transcriptomics, neurotransmitter=predicted neurotransmitter from marker gene expression, neuropeptide=neuropeptide gene expression, annotation_transfer=mapping from other transcriptomic datasets with established cell type annotations"
+        },
+        "value": {
+          "type": "string",
+          "description": "Specific evidence value (e.g., gene name for markers, brain region for location, neurotransmitter name.)"
+        },
+        "supporting_references": {
+          "type": "array",
+          "description": "Literature references supporting this evidence",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          }
+        }
+      },
+      "required": ["type", "value"]
+    },
+    "Reference": {
+      "type": "object",
+      "description": "Literature reference supporting evidence",
+      "properties": {
+        "pmid": {
+          "type": ["string", "null"],
+          "description": "PubMed ID if available"
+        },
+        "doi": {
+          "type": ["string", "null"],
+          "description": "Digital Object Identifier if available"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the referenced publication"
+        },
+        "authors": {
+          "type": "string",
+          "description": "Author list in standard citation format"
+        },
+        "year": {
+          "type": ["integer", "null"],
+          "description": "Publication year"
+        },
+        "journal": {
+          "type": ["string", "null"],
+          "description": "Journal name"
+        },
+        "miniref": {
+          "type": "string",
+          "description": "First author {et al.,} year"
+        }
+      },
+      "required": ["miniref"]
+    },
+    "SuggestedAnalysis": {
+      "type": "object",
+      "description": "Suggested computational analysis to test the mapping hypothesis",
+      "properties": {
+        "analysis_description": {
+          "type": "string",
+          "description": "Detailed description of the proposed analysis method (e.g., 'Compare marker gene expression profiles between this T-type and known classical type markers', 'Perform spatial colocalization analysis with established cell type')"
+        },
+        "supporting_results": {
+          "type": "string",
+          "description": "What results would support the mapping (e.g., 'High correlation (>0.7) between marker expression profiles', 'Significant spatial overlap (>50%) in brain regions')"
+        },
+        "contradicting_results": {
+          "type": "string",
+          "description": "What results would contradict the mapping (e.g., 'Low correlation (<0.3) between marker profiles', 'No spatial overlap or contradictory anatomical distribution')"
+        },
+        "additional_data_sources": {
+          "type": "array",
+          "description": "External datasets or resources needed for this analysis",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["analysis_description", "supporting_results", "contradicting_results"]
+    }
+  }
+}
