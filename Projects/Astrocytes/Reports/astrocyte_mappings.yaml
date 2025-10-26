@@ -1,0 +1,207 @@
+mappings:
+  - t_type_name: "Astro-CB NN_1"
+    t_type_id: "5207"
+    mappings:
+      - mapped_type_name: "Bergmann Glia"
+        synonyms:
+          - "Cerebellar Bergmann Astrocytes"
+          - "Radial Glia-like Astrocytes"
+        evidence:
+          - type: "location"
+            value: "Cerebellum"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "DAO"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "Pax3"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "Gli2"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Co-localization analysis with Purkinje cells using Calb1 markers to confirm anatomical positioning and radial morphology"
+            supporting_results: "Strong spatial overlap with Purkinje cell layer and radial processes extending through molecular layer"
+            contradicting_results: "Random distribution not associated with Purkinje cells or absence of radial morphology"
+            additional_data_sources:
+              - "Cerebellar spatial transcriptomics datasets"
+              - "Purkinje cell marker databases"
+          - analysis_description: "GLAST/EAAT1 expression analysis to validate glutamate transporter function"
+            supporting_results: "High GLAST expression consistent with glutamate uptake role in cerebellar circuits"
+            contradicting_results: "Low or absent GLAST expression inconsistent with Bergmann glia function"
+          - analysis_description: "Patch-seq recordings in cerebellar slices with morphological reconstruction"
+            supporting_results: "Radial morphology with processes contacting Purkinje cells and characteristic electrophysiological properties"
+            contradicting_results: "Non-radial morphology or electrophysiological properties inconsistent with Bergmann glia"
+
+  - t_type_name: "Astro-OLF NN"
+    t_type_id: "5231-5236"
+    mappings:
+      - mapped_type_name: "Olfactory Bulb Astrocytes"
+        synonyms:
+          - "MOB Astrocytes"
+          - "Main Olfactory Bulb Astrocytes"
+        evidence:
+          - type: "location"
+            value: "Main Olfactory Bulb"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "Gja1"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Layer-specific distribution analysis across MOB layers (glomerular vs granule cell layers)"
+            supporting_results: "Distinct distribution patterns matching known astrocyte organization in MOB layers"
+            contradicting_results: "Random distribution not respecting MOB laminar organization"
+          - analysis_description: "Co-localization studies with olfactory sensory neurons and mitral cells"
+            supporting_results: "Spatial association with olfactory circuit elements and glomerular structures"
+            contradicting_results: "Lack of association with olfactory circuit components"
+          - analysis_description: "Functional analysis during odor stimulation using patch-seq"
+            supporting_results: "Calcium responses and electrophysiological changes during olfactory stimulation"
+            contradicting_results: "No functional response to olfactory stimuli"
+
+  - t_type_name: "Astro-TE NN_2"
+    t_type_id: "5222"
+    mappings:
+      - mapped_type_name: "Hippocampal Astrocytes"
+        synonyms:
+          - "Dentate Gyrus Astrocytes"
+          - "Hippocampal Formation Astrocytes"
+        evidence:
+          - type: "location"
+            value: "Dentate Gyrus"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "MFGE8"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "annotation_transfer"
+            value: "Telencephalic astrocyte identity"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Layer-specific marker analysis in hippocampal subfields"
+            supporting_results: "Enrichment in dentate gyrus with characteristic distribution pattern"
+            contradicting_results: "Equal distribution across all hippocampal subfields or predominant CA1/CA3 localization"
+          - analysis_description: "Synaptic contact quantification with granule cells"
+            supporting_results: "Close spatial association with granule cell dendrites and synaptic structures"
+            contradicting_results: "Lack of preferential association with granule cells"
+          - analysis_description: "Patch-seq recordings during spatial memory paradigms"
+            supporting_results: "Functional responses correlated with hippocampal activity patterns and memory formation"
+            contradicting_results: "No correlation with hippocampal circuit activity or memory-related behaviors"
+
+  - t_type_name: "Astro-NT NN_2"
+    t_type_id: "5215"
+    mappings:
+      - mapped_type_name: "Thalamic Astrocytes"
+        synonyms:
+          - "Diencephalic Astrocytes"
+          - "Sensory Relay Astrocytes"
+        evidence:
+          - type: "location"
+            value: "Thalamus"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "AGT"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "Gja1"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "annotation_transfer"
+            value: "Non-telencephalic astrocyte identity"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Thalamic nucleus-specific mapping to identify subtype specialization"
+            supporting_results: "Differential distribution across sensory vs motor vs associative thalamic nuclei"
+            contradicting_results: "Uniform distribution across all thalamic nuclei without functional specialization"
+          - analysis_description: "Sensory relay circuit analysis during sensory stimulation"
+            supporting_results: "Functional responses during thalamocortical sensory transmission"
+            contradicting_results: "No functional role in sensory processing or thalamocortical communication"
+          - analysis_description: "Gap junction connectivity analysis via Gja1/Cx43 expression"
+            supporting_results: "Extensive gap junction networks supporting thalamic astrocyte syncytium"
+            contradicting_results: "Limited gap junction expression inconsistent with network connectivity"
+
+  - t_type_name: "Astro-TE NN (Telencephalic Cluster)"
+    t_type_id: "multiple"
+    mappings:
+      - mapped_type_name: "Cortical Astrocytes"
+        synonyms:
+          - "Neocortical Astrocytes"
+          - "Telencephalic Astrocytes"
+        evidence:
+          - type: "marker"
+            value: "MFGE8"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "marker"
+            value: "GFAP"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "location"
+            value: "Cerebral Cortex"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "annotation_transfer"
+            value: "Telencephalic astrocyte identity based on developmental origin"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        contradictory_evidence:
+          - type: "marker"
+            value: "AGT"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Regional cortical mapping to identify area-specific subtypes"
+            supporting_results: "Differential marker expression across cortical areas (motor, sensory, association)"
+            contradicting_results: "Uniform expression patterns across all cortical regions"
+          - analysis_description: "Synaptic contact analysis with pyramidal neurons and interneurons"
+            supporting_results: "Preferential association with specific neuronal subtypes and synaptic structures"
+            contradicting_results: "Random association with cortical neurons without synaptic specificity"
+          - analysis_description: "Multi-modal patch-seq to link molecular identity with functional properties"
+            supporting_results: "Correlation between transcriptomic subtype and electrophysiological/morphological properties"
+            contradicting_results: "No correlation between molecular and functional characteristics"
+
+  - t_type_name: "Astro-NT NN (Non-telencephalic Cluster)"
+    t_type_id: "multiple"
+    mappings:
+      - mapped_type_name: "Brainstem Astrocytes"
+        synonyms:
+          - "Hindbrain Astrocytes"
+          - "Non-telencephalic Astrocytes"
+        evidence:
+          - type: "marker"
+            value: "AGT"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "location"
+            value: "Brainstem and Diencephalon"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+          - type: "annotation_transfer"
+            value: "Non-telencephalic developmental origin"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        contradictory_evidence:
+          - type: "marker"
+            value: "MFGE8"
+            supporting_references:
+              - miniref: "Zeisel et al., 2018"
+        further_analysis:
+          - analysis_description: "Systematic immunohistochemistry using GFAP/AGT co-labeling to validate spatial predictions"
+            supporting_results: "Co-expression of GFAP and AGT in predicted brainstem and diencephalic regions"
+            contradicting_results: "Expression in telencephalic regions or co-expression with MFGE8"
+          - analysis_description: "Functional circuit mapping in autonomic and sensory brainstem nuclei"
+            supporting_results: "Functional roles in respiratory, cardiovascular, or sensory processing circuits"
+            contradicting_results: "No functional integration with brainstem circuits"
+          - analysis_description: "Spatial transcriptomics validation of AGT vs MFGE8 expression domains"
+            supporting_results: "Mutually exclusive expression domains confirming developmental distinction"
+            contradicting_results: "Overlapping expression domains or co-expression in same cells"

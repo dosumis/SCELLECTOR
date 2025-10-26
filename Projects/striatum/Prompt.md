@@ -1,0 +1,2 @@
+The table of extended annotations is limited to T-type clusters with >90% of cells in the striatum, derived from a whole mouse brain atlas (Yao et al, 2023) as featured on the Allen Brain Cell Atlas.  The are 4 levels of annotation in this dataset.  From specific to general they are: cluster, supertype, subclass, class. As only clusters with >90% of cells in the striatum are represented, be cautious in making mappings to levels above cluster as not all clusters are represented.
+
