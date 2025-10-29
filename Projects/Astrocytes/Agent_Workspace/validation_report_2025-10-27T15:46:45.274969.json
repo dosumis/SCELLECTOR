@@ -1,0 +1,92 @@
+{
+  "validation_summary": {
+    "is_complete": false,
+    "is_accurate": true,
+    "is_schema_compliant": false,
+    "improvement_requests": [
+      {
+        "type": "completeness",
+        "priority": "high",
+        "description": "Add mapping for missing cell type: 5207 Astro-CB NN_1",
+        "specific_action": "Process 5207 Astro-CB NN_1 from annotation data and create complete mapping"
+      },
+      {
+        "type": "completeness",
+        "priority": "high",
+        "description": "Add mapping for missing cell type: 5231 Astro-OLF NN_1",
+        "specific_action": "Process 5231 Astro-OLF NN_1 from annotation data and create complete mapping"
+      },
+      {
+        "type": "completeness",
+        "priority": "high",
+        "description": "Add mapping for missing cell type: 5218 Astro-TE NN_1",
+        "specific_action": "Process 5218 Astro-TE NN_1 from annotation data and create complete mapping"
+      },
+      {
+        "type": "completeness",
+        "priority": "high",
+        "description": "Add mapping for missing cell type: 5214 Astro-NT NN_2",
+        "specific_action": "Process 5214 Astro-NT NN_2 from annotation data and create complete mapping"
+      },
+      {
+        "type": "schema",
+        "priority": "medium",
+        "description": "Fix schema compliance: Schema validation error at mappings -> 0 -> mappings -> 0: 'mapped_type_name' is a required property",
+        "specific_action": "Update JSON structure to match schema requirements"
+      }
+    ]
+  },
+  "pipeline_metadata": {
+    "total_cycles": 2,
+    "max_cycles": 2,
+    "cycle_results": [
+      {
+        "cycle": 1,
+        "mappings_count": 1,
+        "is_complete": false,
+        "is_accurate": true,
+        "is_schema_compliant": false,
+        "improvement_requests": 5
+      },
+      {
+        "cycle": 2,
+        "mappings_count": 1,
+        "is_complete": false,
+        "is_accurate": true,
+        "is_schema_compliant": false,
+        "improvement_requests": 5
+      }
+    ],
+    "final_timestamp": "2025-10-27T15:46:45.274969",
+    "project_name": "Astrocytes"
+  },
+  "validation_details": {
+    "completeness_details": {
+      "is_complete": false,
+      "expected_count": 4,
+      "mapped_count": 1,
+      "missing_types": [
+        "5207 Astro-CB NN_1",
+        "5231 Astro-OLF NN_1",
+        "5218 Astro-TE NN_1",
+        "5214 Astro-NT NN_2"
+      ],
+      "completeness_percentage": 25.0
+    },
+    "accuracy_details": {
+      "is_accurate": true,
+      "accuracy_issues": [],
+      "total_evidence_checked": 1,
+      "issues_found": 0
+    },
+    "schema_details": {
+      "is_compliant": false,
+      "schema_issues": [
+        "Schema validation error at mappings -> 0 -> mappings -> 0: 'mapped_type_name' is a required property"
+      ],
+      "validation_attempted": true,
+      "detailed_error": "'mapped_type_name' is a required property\n\nFailed validating 'required' in schema['properties']['mappings']['items']['properties']['mappings']['items']:\n    {'type': 'object',\n     'description': 'A potential mapping to a classical cell type with '\n                    'supporting evidence',\n     'properties': {'mapped_type_name': {'type': 'string',\n                                         'description': 'Name of the '\n                                                        'classical cell '\n                                                        'type this '\n                                                        'transcriptomic '\n                                                        'type maps to. Use '\n                                                        'established '\n                                                        'nomenclature from '\n                                                        'neuroanatomy '\n                                                        'literature.'},\n                    'synonyms': {'type': 'array',\n                                 'description': 'Alternative names or '\n                                                'synonyms for this '\n                                                'classical cell type found '\n                                                'in literature',\n                                 'items': {'type': 'string'}},\n                    'classical_type_description': {'$ref': '#/definitions/ClassicalTypeDescription',\n                                                   'description': 'Detailed '\n                                                                  'description '\n                                                                  'of the '\n                                                                  'classical '\n                                                                  'cell '\n                                                                  'type '\n                                                                  'including '\n                                                                  'morphology, '\n                                                                  'function, '\n                                                                  'markers, '\n                                                                  'and '\n                                                                  'anatomical '\n                                                                  'properties '\n                                                                  'from '\n                                                                  'literature'},\n                    'evidence': {'type': 'array',\n                                 'description': 'Supporting evidence for '\n                                                'this mapping from various '\n                                                'data sources',\n                                 'items': {'$ref': '#/definitions/Evidence'},\n                                 'minItems': 1},\n                    'contradictory_evidence': {'type': 'array',\n                                               'description': 'Evidence '\n                                                              'that '\n                                                              'contradicts '\n                                                              'or '\n                                                              'challenges '\n                                                              'this '\n                                                              'mapping',\n                                               'items': {'$ref': '#/definitions/Evidence'}},\n                    'further_analysis': {'type': 'array',\n                                         'description': 'Suggested '\n                                                        'analyses to '\n                                                        'validate or '\n                                                        'refute this '\n                                                        'mapping using '\n                                                        'available '\n                                                        'transcriptomic '\n                                                        'data',\n                                         'items': {'$ref': '#/definitions/SuggestedAnalysis'}}},\n     'required': ['mapped_type_name',\n                  'classical_type_description',\n                  'evidence']}\n\nOn instance['mappings'][0]['mappings'][0]:\n    {'classical_type_name': 'Test Classical Type',\n     'evidence': [{'type': 'marker_expression',\n                   'value': 'TestMarker1',\n                   'source_validation': {'validated': True,\n                                         'validation_method': 'source_annotation_check',\n                                         'source_field': 'markers'}}],\n     'suggested_analyses': []}"
+    },
+    "validation_timestamp": "2025-10-27T15:46:45.274912"
+  }
+}

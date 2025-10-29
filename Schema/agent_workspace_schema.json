@@ -1,0 +1,332 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cellector.org/schema/agent_workspace.json",
+  "title": "Agent Workspace Schema",
+  "description": "Schema for agent communication, pipeline metadata, and validation results in the Agent_Workspace directory",
+  "type": "object",
+  "definitions": {
+    "ImprovementRequest": {
+      "type": "object",
+      "description": "Specific improvement request for next generation cycle",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["completeness", "accuracy", "schema"],
+          "description": "Type of improvement needed"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Priority level"
+        },
+        "description": {
+          "type": "string",
+          "description": "Specific issue description"
+        },
+        "specific_action": {
+          "type": "string",
+          "description": "Exact action needed to fix the issue"
+        }
+      },
+      "required": ["type", "priority", "description", "specific_action"]
+    },
+    "CycleResult": {
+      "type": "object",
+      "description": "Results from a single generation-validation cycle",
+      "properties": {
+        "cycle": {
+          "type": "integer",
+          "description": "Cycle number"
+        },
+        "mappings_count": {
+          "type": "integer",
+          "description": "Number of mappings generated this cycle"
+        },
+        "is_complete": {
+          "type": "boolean",
+          "description": "Whether completeness check passed"
+        },
+        "is_accurate": {
+          "type": "boolean",
+          "description": "Whether accuracy check passed"
+        },
+        "is_schema_compliant": {
+          "type": "boolean",
+          "description": "Whether schema compliance check passed"
+        },
+        "improvement_requests": {
+          "type": "integer",
+          "description": "Number of improvement requests generated"
+        }
+      },
+      "required": ["cycle", "mappings_count", "is_complete", "is_accurate", "is_schema_compliant", "improvement_requests"]
+    },
+    "ValidationSummary": {
+      "type": "object",
+      "description": "Summary of validation results",
+      "properties": {
+        "is_complete": {
+          "type": "boolean",
+          "description": "Whether all cell types are mapped"
+        },
+        "is_accurate": {
+          "type": "boolean",
+          "description": "Whether evidence is validated"
+        },
+        "is_schema_compliant": {
+          "type": "boolean",
+          "description": "Whether schema requirements are met"
+        },
+        "improvement_requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImprovementRequest"
+          },
+          "description": "List of improvement requests"
+        }
+      },
+      "required": ["is_complete", "is_accurate", "is_schema_compliant", "improvement_requests"]
+    },
+    "PipelineMetadata": {
+      "type": "object",
+      "description": "Metadata about the pipeline execution",
+      "properties": {
+        "total_cycles": {
+          "type": "integer",
+          "description": "Total number of cycles completed"
+        },
+        "max_cycles": {
+          "type": "integer",
+          "description": "Maximum number of cycles allowed"
+        },
+        "cycle_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CycleResult"
+          },
+          "description": "Results from each cycle"
+        },
+        "final_timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when pipeline completed"
+        },
+        "project_name": {
+          "type": "string",
+          "description": "Name of the project"
+        }
+      },
+      "required": ["total_cycles", "max_cycles", "cycle_results", "final_timestamp", "project_name"]
+    },
+    "CompletenessDetails": {
+      "type": "object",
+      "description": "Detailed completeness validation results",
+      "properties": {
+        "is_complete": {
+          "type": "boolean"
+        },
+        "expected_count": {
+          "type": "integer"
+        },
+        "mapped_count": {
+          "type": "integer"
+        },
+        "missing_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completeness_percentage": {
+          "type": "number"
+        }
+      },
+      "required": ["is_complete", "expected_count", "mapped_count", "completeness_percentage"]
+    },
+    "AccuracyDetails": {
+      "type": "object",
+      "description": "Detailed accuracy validation results",
+      "properties": {
+        "is_accurate": {
+          "type": "boolean"
+        },
+        "accuracy_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "total_evidence_checked": {
+          "type": "integer"
+        },
+        "issues_found": {
+          "type": "integer"
+        }
+      },
+      "required": ["is_accurate", "total_evidence_checked", "issues_found"]
+    },
+    "SchemaDetails": {
+      "type": "object",
+      "description": "Detailed schema compliance validation results",
+      "properties": {
+        "is_compliant": {
+          "type": "boolean"
+        },
+        "schema_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validation_attempted": {
+          "type": "boolean"
+        }
+      },
+      "required": ["is_compliant", "validation_attempted"]
+    },
+    "ValidationDetails": {
+      "type": "object",
+      "description": "Detailed validation results",
+      "properties": {
+        "completeness_details": {
+          "$ref": "#/definitions/CompletenessDetails"
+        },
+        "accuracy_details": {
+          "$ref": "#/definitions/AccuracyDetails"
+        },
+        "schema_details": {
+          "$ref": "#/definitions/SchemaDetails"
+        },
+        "validation_timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when validation was performed"
+        }
+      },
+      "required": ["completeness_details", "accuracy_details", "schema_details", "validation_timestamp"]
+    },
+    "ValidationReport": {
+      "type": "object",
+      "description": "Complete validation report for agent workspace communication (validation_report_{timestamp}.json)",
+      "properties": {
+        "validation_summary": {
+          "$ref": "#/definitions/ValidationSummary",
+          "description": "Summary of validation results"
+        },
+        "pipeline_metadata": {
+          "$ref": "#/definitions/PipelineMetadata",
+          "description": "Pipeline execution metadata"
+        },
+        "validation_details": {
+          "$ref": "#/definitions/ValidationDetails",
+          "description": "Detailed validation results"
+        }
+      },
+      "required": ["validation_summary", "pipeline_metadata", "validation_details"]
+    },
+    "TaskExecutionContext": {
+      "type": "object",
+      "description": "Context for task execution in agent workspace (task_execution_context.json)",
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "description": "Name of the project"
+        },
+        "working_directory": {
+          "type": "string",
+          "description": "Working directory path"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt sent to the agent"
+        },
+        "expected_output": {
+          "type": "string",
+          "description": "Description of expected output"
+        }
+      },
+      "required": ["project_name", "working_directory", "prompt", "expected_output"]
+    },
+    "GenerationMetadata": {
+      "type": "object",
+      "description": "Metadata from the generation process",
+      "properties": {
+        "generation_timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when generation occurred"
+        },
+        "sources_processed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of source files processed"
+        },
+        "cell_types_mapped": {
+          "type": "integer",
+          "description": "Number of cell types mapped"
+        },
+        "validation_status": {
+          "type": "string",
+          "description": "Status of the generation process"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "LLM model used for generation"
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "description": "Number of input tokens used"
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "description": "Number of output tokens generated"
+        },
+        "cost_estimate_usd": {
+          "type": "number",
+          "description": "Estimated cost in USD"
+        }
+      },
+      "required": ["generation_timestamp", "sources_processed", "cell_types_mapped", "validation_status"]
+    },
+    "FinalSummary": {
+      "type": "object",
+      "description": "Brief summary for Reports directory (without business logic details)",
+      "properties": {
+        "complete": {
+          "type": "boolean",
+          "description": "Whether all cell types were successfully mapped"
+        },
+        "accurate": {
+          "type": "boolean",
+          "description": "Whether evidence validation passed"
+        },
+        "schema_compliant": {
+          "type": "boolean",
+          "description": "Whether output follows required schema"
+        },
+        "cycles_completed": {
+          "type": "integer",
+          "description": "Number of refinement cycles completed"
+        },
+        "remaining_issues": {
+          "type": "integer",
+          "description": "Number of issues that still need resolution"
+        }
+      },
+      "required": ["complete", "accurate", "schema_compliant", "cycles_completed", "remaining_issues"]
+    }
+  },
+  "properties": {
+    "validation_report": {
+      "$ref": "#/definitions/ValidationReport",
+      "description": "For validation_report_{timestamp}.json files"
+    },
+    "task_execution_context": {
+      "$ref": "#/definitions/TaskExecutionContext",
+      "description": "For task_execution_context.json files"
+    },
+    "generation_metadata": {
+      "$ref": "#/definitions/GenerationMetadata",
+      "description": "For metadata in generated_mappings_{timestamp}.json files"
+    }
+  }
+}

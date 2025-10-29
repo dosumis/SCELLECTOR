@@ -1,0 +1,22 @@
+{
+  "status": "VALIDATED",
+  "project": "Astrocytes",
+  "generation_date": "2025-10-28T22:32:18.911914",
+  "validation_summary": {
+    "complete": true,
+    "accurate": true,
+    "schema_compliant": true,
+    "cycles_completed": 1,
+    "remaining_issues": 0
+  },
+  "mappings": [],
+  "metadata": {
+    "generation_timestamp": "2025-10-28T22:32:18.641688",
+    "model_used": "GPT-5",
+    "sources_processed": [],
+    "cell_types_mapped": 0,
+    "validation_status": "failed",
+    "error": "<failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=GPT-5\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers\n</exception>\n<completion>\n    None\n</completion>\n</generation>\n\n<generation number=\"2\">\n<exception>\n    litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=GPT-5\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers\n</exception>\n<completion>\n    None\n</completion>\n</generation>\n\n<generation number=\"3\">\n<exception>\n    litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=GPT-5\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers\n</exception>\n<completion>\n    None\n</completion>\n</generation>\n\n</failed_attempts>\n\n<last_exception>\n    litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=GPT-5\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers\n</last_exception>"
+  },
+  "improvement_requests": []
+}

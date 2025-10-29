@@ -1,0 +1,38 @@
+{
+  "cluster_id": 5214,
+  "markers": [
+    "Gja1",
+    "A330076C08Rik",
+    "Sfrp5",
+    "Gria2",
+    "B230323A14Rik",
+    "Grin2c",
+    "Dock5",
+    "Ldb2",
+    "Aldh1a1"
+  ],
+  "neurotransmitter": null,
+  "neuropeptides": [
+    "Agt"
+  ],
+  "anatomical_regions": [
+    {
+      "region_name": "PAL",
+      "percentage": null
+    },
+    {
+      "region_name": "TH",
+      "percentage": null
+    },
+    {
+      "region_name": "HY",
+      "percentage": null
+    },
+    {
+      "region_name": "MB",
+      "percentage": null
+    }
+  ],
+  "annotation_source": "WMB_Astrocytes.xlsx",
+  "validation_timestamp": "2025-10-27T11:08:29.247725Z"
+}

@@ -21,11 +21,15 @@
       "properties": {
         "t_type_name": {
           "type": "string",
-          "description": "Name of the transcriptomic cell type (T-type) being mapped. Should be descriptive and match source annotation nomenclature."
+          "description": "Name of the transcriptomic cell type (T-type) being mapped. Must exactly match source annotation nomenclature."
         },
         "t_type_id": {
           "type": ["string", "null"],
-          "description": "Unique identifier for the transcriptomic cell type if available (e.g., from cell ontology, Allen Brain Atlas, or dataset-specific ID)"
+          "description": "Unique identifier for the transcriptomic cell type if available (e.g., from cell ontology, Allen Brain Atlas, or dataset-specific ID). Must match source annotation if provided."
+        },
+        "source_annotation": {
+          "$ref": "#/definitions/SourceAnnotation",
+          "description": "REQUIRED: Source annotation data that must be validated against for all evidence claims"
         },
         "mappings": {
           "type": "array",
@@ -36,7 +40,7 @@
           "minItems": 1
         }
       },
-      "required": ["t_type_name", "mappings"]
+      "required": ["t_type_name", "source_annotation", "mappings"]
     },
     "ClassicalTypeMapping": {
       "type": "object",
@@ -52,6 +56,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "classical_type_description": {
+          "$ref": "#/definitions/ClassicalTypeDescription",
+          "description": "Detailed description of the classical cell type including morphology, function, markers, and anatomical properties from literature"
         },
         "evidence": {
           "type": "array",
@@ -76,11 +84,11 @@
           }
         }
       },
-      "required": ["mapped_type_name", "evidence"]
+      "required": ["mapped_type_name", "classical_type_description", "evidence"]
     },
     "Evidence": {
       "type": "object",
-      "description": "A piece of evidence supporting or contradicting a cell type mapping",
+      "description": "A piece of evidence supporting or contradicting a cell type mapping. ALL evidence MUST be validated against source annotation.",
       "properties": {
         "type": {
           "type": "string",
@@ -89,7 +97,11 @@
         },
         "value": {
           "type": "string",
-          "description": "Specific evidence value (e.g., gene name for markers, brain region for location, neurotransmitter name.)"
+          "description": "Specific evidence value (e.g., gene name for markers, brain region for location, neurotransmitter name). For markers: MUST be present in source annotation markers list."
+        },
+        "source_validation": {
+          "$ref": "#/definitions/SourceValidation",
+          "description": "REQUIRED: Validation that this evidence exists in source annotation data"
         },
         "supporting_references": {
           "type": "array",
@@ -99,7 +111,7 @@
           }
         }
       },
-      "required": ["type", "value"]
+      "required": ["type", "value", "source_validation"]
     },
     "Reference": {
       "type": "object",
@@ -158,9 +170,219 @@
           "items": {
             "type": "string"
           }
+        },
+        "required_data_sources": {
+          "type": "array",
+          "description": "Specific external datasets or resources needed for this analysis with access information",
+          "items": {
+            "$ref": "#/definitions/DataSource"
+          }
+        },
+        "supporting_references": {
+          "type": "array",
+          "description": "References describing similar analyses or methodological approaches",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          }
         }
       },
       "required": ["analysis_description", "supporting_results", "contradicting_results"]
+    },
+    "ClassicalTypeDescription": {
+      "type": "object",
+      "description": "Comprehensive description of a classical cell type based on literature",
+      "properties": {
+        "morphology": {
+          "type": "string",
+          "description": "Detailed description of cell morphology including soma size, dendritic/axonal architecture, and distinctive structural features"
+        },
+        "anatomical_location": {
+          "type": "string",
+          "description": "Detailed anatomical location including brain regions, layers, nuclei, and spatial distribution patterns"
+        },
+        "functional_properties": {
+          "type": "string",
+          "description": "Functional roles including physiological properties, circuit function, neurotransmitter systems, and behavioral relevance"
+        },
+        "classical_markers": {
+          "type": "array",
+          "description": "Established protein/gene markers historically used to identify this cell type",
+          "items": {
+            "$ref": "#/definitions/ClassicalMarker"
+          }
+        },
+        "developmental_origin": {
+          "type": "string",
+          "description": "Developmental lineage, embryonic origin, and key developmental regulators"
+        },
+        "connectivity": {
+          "type": "string",
+          "description": "Input and output connectivity patterns, synaptic partners, and circuit integration"
+        },
+        "supporting_references": {
+          "type": "array",
+          "description": "Key literature references that define this classical cell type",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["morphology", "anatomical_location", "functional_properties", "supporting_references"]
+    },
+    "ClassicalMarker": {
+      "type": "object",
+      "description": "A classical marker used to identify the cell type",
+      "properties": {
+        "marker_name": {
+          "type": "string",
+          "description": "Name of the marker (gene or protein)"
+        },
+        "marker_type": {
+          "type": "string",
+          "enum": ["protein", "gene", "enzyme", "neurotransmitter", "neuropeptide", "transcription_factor"],
+          "description": "Type of molecular marker"
+        },
+        "expression_pattern": {
+          "type": "string",
+          "description": "Description of expression pattern (ubiquitous, selective, conditional, etc.)"
+        },
+        "detection_method": {
+          "type": "string",
+          "description": "Common detection methods (immunohistochemistry, in situ hybridization, etc.)"
+        },
+        "supporting_references": {
+          "type": "array",
+          "description": "References supporting this marker usage",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          }
+        }
+      },
+      "required": ["marker_name", "marker_type"]
+    },
+    "DataSource": {
+      "type": "object",
+      "description": "External data source required for analysis",
+      "properties": {
+        "source_name": {
+          "type": "string",
+          "description": "Name of the data source or database"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": ["database", "dataset", "atlas", "repository", "tool", "publication_data"],
+          "description": "Type of data source"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of what data this source provides"
+        },
+        "access_url": {
+          "type": ["string", "null"],
+          "description": "Direct URL to access the data source"
+        },
+        "access_method": {
+          "type": "string",
+          "description": "How to access the data (API, download, web interface, etc.)"
+        },
+        "data_format": {
+          "type": ["string", "null"],
+          "description": "Format of the data (CSV, HDF5, AnnData, etc.)"
+        },
+        "access_requirements": {
+          "type": ["string", "null"],
+          "description": "Any registration, authentication, or licensing requirements"
+        },
+        "supporting_reference": {
+          "$ref": "#/definitions/Reference",
+          "description": "Reference to publication describing this data source"
+        }
+      },
+      "required": ["source_name", "source_type", "description", "access_method"]
+    },
+    "SourceAnnotation": {
+      "type": "object",
+      "description": "Source annotation data from the original dataset that must be validated against",
+      "properties": {
+        "cluster_id": {
+          "type": ["string", "integer", "null"],
+          "description": "Exact cluster ID from source annotation (must match source data precisely)"
+        },
+        "markers": {
+          "type": "array",
+          "description": "ALL marker genes present in source annotation for this cell type",
+          "items": {
+            "type": "string"
+          }
+        },
+        "neurotransmitter": {
+          "type": ["string", "null"],
+          "description": "Predicted neurotransmitter from source annotation if available"
+        },
+        "neuropeptides": {
+          "type": "array",
+          "description": "Neuropeptide genes from source annotation",
+          "items": {
+            "type": "string"
+          }
+        },
+        "anatomical_regions": {
+          "type": "array",
+          "description": "Primary anatomical regions from source annotation with percentages if available",
+          "items": {
+            "$ref": "#/definitions/AnatomicalRegion"
+          }
+        },
+        "annotation_source": {
+          "type": "string",
+          "description": "Source file/database where this annotation was obtained (e.g., 'WMB_Astrocytes.xlsx')"
+        },
+        "validation_timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when source annotation was validated (YYYY-MM-DDTHH:MM:SSZ)"
+        }
+      },
+      "required": ["markers", "annotation_source", "validation_timestamp"]
+    },
+    "AnatomicalRegion": {
+      "type": "object",
+      "description": "Anatomical region with percentage from source annotation",
+      "properties": {
+        "region_name": {
+          "type": "string",
+          "description": "Name of anatomical region exactly as in source annotation"
+        },
+        "percentage": {
+          "type": ["number", "null"],
+          "description": "Percentage of cells in this region if available"
+        }
+      },
+      "required": ["region_name"]
+    },
+    "SourceValidation": {
+      "type": "object",
+      "description": "Validation that evidence exists in source annotation",
+      "properties": {
+        "validated": {
+          "type": "boolean",
+          "description": "Whether this evidence was found in source annotation (must be true for supporting evidence, false for contradictory evidence claiming source discrepancy)"
+        },
+        "validation_method": {
+          "type": "string",
+          "enum": ["exact_match", "fuzzy_match", "not_found", "inferred"],
+          "description": "How evidence was validated: exact_match=found exactly as stated, fuzzy_match=found with minor variations, not_found=explicitly absent from source, inferred=derived from source data"
+        },
+        "source_field": {
+          "type": ["string", "null"],
+          "description": "Specific field in source annotation where evidence was found (e.g., 'markers', 'neurotransmitter', 'top_region')"
+        },
+        "validation_notes": {
+          "type": ["string", "null"],
+          "description": "Additional notes about validation process or discrepancies"
+        }
+      },
+      "required": ["validated", "validation_method"]
     }
   }
 }

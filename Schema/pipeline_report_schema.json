@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cellector.org/schema/pipeline_report.json",
+  "title": "Pipeline Report Schema",
+  "description": "Schema for final pipeline reports in the Reports directory - clean biological output without agent business logic",
+  "type": "object",
+  "definitions": {
+    "ReportStatus": {
+      "type": "string",
+      "enum": ["VALIDATED", "DRAFT"],
+      "description": "Status of the mappings: VALIDATED = passed all checks, DRAFT = has remaining issues"
+    },
+    "QualitySummary": {
+      "type": "object",
+      "description": "High-level quality summary for downstream users",
+      "properties": {
+        "complete": {
+          "type": "boolean",
+          "description": "Whether all annotated cell types were successfully mapped"
+        },
+        "evidence_validated": {
+          "type": "boolean",
+          "description": "Whether all evidence claims were validated against source data"
+        },
+        "schema_compliant": {
+          "type": "boolean",
+          "description": "Whether output follows the required biological schema"
+        },
+        "total_mappings": {
+          "type": "integer",
+          "description": "Total number of cell type mappings generated"
+        },
+        "outstanding_issues": {
+          "type": "integer",
+          "description": "Number of issues requiring resolution (0 for VALIDATED status)"
+        }
+      },
+      "required": ["complete", "evidence_validated", "schema_compliant", "total_mappings", "outstanding_issues"]
+    },
+    "GenerationSummary": {
+      "type": "object",
+      "description": "Summary of what was processed to generate these mappings",
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "description": "Name of the cell type mapping project"
+        },
+        "generation_date": {
+          "type": "string",
+          "description": "ISO timestamp when mappings were generated"
+        },
+        "sources_processed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of DeepSearch and annotation files processed"
+        },
+        "annotation_source": {
+          "type": "string",
+          "description": "Primary annotation file used for validation"
+        }
+      },
+      "required": ["project_name", "generation_date", "sources_processed"]
+    },
+    "OutstandingIssue": {
+      "type": "object",
+      "description": "Issue that needs resolution (only present for DRAFT status)",
+      "properties": {
+        "issue_type": {
+          "type": "string",
+          "enum": ["missing_mapping", "evidence_validation", "schema_compliance"],
+          "description": "Type of issue"
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable description of the issue"
+        },
+        "affected_cell_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Cell types affected by this issue"
+        }
+      },
+      "required": ["issue_type", "description"]
+    },
+    "PipelineReport": {
+      "type": "object",
+      "description": "Final report combining biological mappings with quality metadata",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/ReportStatus",
+          "description": "Overall status of the mappings"
+        },
+        "quality_summary": {
+          "$ref": "#/definitions/QualitySummary",
+          "description": "Quality assessment summary"
+        },
+        "generation_summary": {
+          "$ref": "#/definitions/GenerationSummary",
+          "description": "Summary of generation process"
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "celltype_mapping_schema.json#/definitions/CellTypeMapping"
+          },
+          "description": "The biological cell type mappings (references main schema)"
+        },
+        "outstanding_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OutstandingIssue"
+          },
+          "description": "Issues requiring resolution (empty for VALIDATED status)"
+        }
+      },
+      "required": ["status", "quality_summary", "generation_summary", "mappings"]
+    }
+  },
+  "properties": {
+    "pipeline_report": {
+      "$ref": "#/definitions/PipelineReport",
+      "description": "For {project}_mappings_{validated|draft}_{timestamp}.json files in Reports directory"
+    }
+  }
+}

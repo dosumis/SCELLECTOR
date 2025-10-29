@@ -1,6 +1,15 @@
-# CELLECTOR
+# SCELLECTOR
 
 A bioinformatics toolkit for mapping transcriptomic cell types (defined by reference single cell and spatial transcriptomics data) onto classical cell types (defined by structural and functional properties, connectivity and location).
+
+## 2-Agent Iterative Validation System
+
+SCELLECTOR implements a pragmatic 2-agent iterative validation pipeline that addresses real-world problems in cell type mapping:
+
+- **Generator Agent**: Comprehensive mapping generation from DeepSearch literature and source annotations
+- **Validator Agent**: Systematic completeness, accuracy, and schema validation
+- **Iterative Cycles**: Early error detection and correction through multiple validation cycles
+- **Generic Framework**: Works with any cell type mapping project under `Projects/`
 
 ## Overview
 
@@ -14,10 +23,15 @@ CELLECTOR provides structured workflows for:
 ## Project Structure
 
 ```
-CELLECTOR/
+SCELLECTOR/
 ├── src/                    # Source code
+│   ├── agents/            # 2-Agent iterative pipeline
+│   │   ├── iterative_pipeline.py    # Main pipeline implementation
+│   │   ├── agent_prompts.py         # Structured agent prompts
+│   │   └── __init__.py
 │   └── utils/             # Utility modules
-│       ├── schema_validator.py  # Schema validation tools
+│       ├── schema_validator.py      # Schema validation tools
+│       ├── annotation_validator.py  # Source annotation validation
 │       └── __init__.py
 ├── tests/                 # Test suite
 │   ├── test_data/        # Test data files
@@ -25,16 +39,22 @@ CELLECTOR/
 ├── Schema/               # JSON schema definitions
 │   └── celltype_mapping_schema.json
 ├── Projects/            # Individual mapping projects
-│   └── striatum/       # Example project structure
+│   └── Astrocytes/      # Example project structure
 │       ├── README.md   # Project description
-│       ├── Annotations/  # Extended annotations
+│       ├── Annotations/  # Extended annotations (e.g., WMB_Astrocytes.xlsx)
 │       ├── Data/        # Raw data (gitignored)
-│       ├── DeepSearch_results/  # Literature search results
+│       ├── DeepSearch_results/  # Literature search results (.md files)
 │       ├── References/  # Downloaded papers
-│       └── Reports/     # Analysis outputs
-├── README.md           # This file
-├── CLAUDE.md          # Project instructions and context
-└── .gitignore         # Git ignore rules
+│       ├── Reports/     # Schema-compliant mapping outputs
+│       └── Agent_Workspace/  # Pipeline execution workspace
+├── run_pipeline.py     # Generic pipeline runner
+├── test_pipeline.py   # Pipeline integration tests
+├── README.md          # This file
+├── CLAUDE.md         # Project instructions and context
+├── AGENT_INSTRUCTIONS.md  # Detailed validation protocols
+├── Planning.md       # Implementation planning and roadmap
+├── pyproject.toml   # Project dependencies
+└── .gitignore       # Git ignore rules
 ```
 
 ## Key Features
@@ -57,7 +77,7 @@ CELLECTOR/
 1. **Clone the repository**:
    ```bash
    git clone <repository-url>
-   cd CELLECTOR
+   cd SCELLECTOR
    ```
 
 2. **Set up virtual environment**:
@@ -68,12 +88,82 @@ CELLECTOR/
 
 3. **Install dependencies**:
    ```bash
-   pip install pytest jsonschema
+   pip install -e .
    ```
 
 ## Usage
 
-### Basic Schema Validation
+### Running the 2-Agent Iterative Pipeline
+
+The main way to use SCELLECTOR is through the generic pipeline runner:
+
+```bash
+# Activate virtual environment
+source .venv/bin/activate
+
+# Run pipeline for any project under Projects/
+python run_pipeline.py <project_name> [max_cycles]
+
+# Examples:
+python run_llm_pipeline.py Astrocytes
+python run_llm_pipeline.py Neurons 5
+python run_llm_pipeline.py Microglia 2
+```
+
+#### Pipeline Arguments:
+- `project_name`: Name of the project directory under `Projects/`
+- `max_cycles`: Maximum validation cycles (default: 3)
+
+### Project Requirements
+
+For the pipeline to work, your project directory must contain:
+
+1. **DeepSearch_results/**: Markdown files with literature synthesis
+2. **Annotations/**: Excel/CSV files with cell type annotations
+3. **Agent_Workspace/**: Created automatically for pipeline execution
+
+### Pipeline Output
+
+The pipeline generates outputs in two locations:
+
+#### Main Results (`Projects/{project_name}/Reports/`):
+- **`{project}_mappings_validated_{timestamp}.json`**: Complete validated mappings (when validation passes)
+- **`{project}_mappings_draft_{timestamp}.json`**: Draft mappings with remaining issues
+- **`{project}_summary_{timestamp}.txt`**: Human-readable summary report with validation status
+
+#### Debug Files (`Projects/{project_name}/Agent_Workspace/`):
+- **Generated mappings**: JSON files from each cycle
+- **Validation reports**: Detailed validation results and improvement requests
+- **Pipeline logs**: Execution metadata and statistics
+- **Prompts**: Agent prompts for transparency and debugging
+- **Task contexts**: Files for Task tool integration
+
+**Status Indicators**:
+- `VALIDATED`: All validation checks passed, ready for publication
+- `DRAFT`: Validation incomplete, check summary for remaining issues
+
+### Pipeline Process
+
+1. **Generator Agent**:
+   - Reads ALL DeepSearch results and annotation files
+   - Generates comprehensive mappings for ALL annotated cell types
+   - Validates evidence against source annotations
+   - Follows JSON schema requirements exactly
+
+2. **Validator Agent**:
+   - Checks completeness (all cell types mapped?)
+   - Validates accuracy (evidence matches sources?)
+   - Ensures schema compliance (JSON structure correct?)
+   - Generates specific improvement requests
+
+3. **Iterative Cycles**:
+   - Up to 3 cycles of generation → validation → feedback
+   - Early exit when all validation checks pass
+   - Clear improvement requests for next cycle
+
+### Manual Schema Validation
+
+For standalone validation without the pipeline:
 
 ```python
 from src.utils.schema_validator import CellTypeMappingValidator
@@ -87,32 +177,6 @@ if not is_valid:
     print("Validation errors:", errors)
 ```
 
-### Creating Mapping Data
-
-```python
-from src.utils.schema_validator import (
-    create_empty_mapping_template,
-    add_mapping_to_data,
-    create_evidence_entry,
-    create_reference_entry
-)
-
-# Create new mapping
-data = create_empty_mapping_template()
-data = add_mapping_to_data(data, "Neuron_Type_Name", "TYPE_ID_001")
-
-# Add evidence
-evidence = create_evidence_entry(
-    "marker",
-    "Slc17a7",
-    [create_reference_entry(
-        "Paper title",
-        "Authors et al.",
-        "Authors et al., 2023"
-    )]
-)
-```
-
 ## Testing
 
 Run the test suite:
@@ -122,19 +186,54 @@ source .venv/bin/activate
 python -m pytest tests/ -v
 ```
 
+Test the 2-agent pipeline integration:
+
+```bash
+source .venv/bin/activate
+python test_pipeline.py
+```
+
 The test suite includes:
 - Schema validation tests
 - Mock data validation
 - Evidence type restriction verification
 - Utility function testing
+- 2-agent pipeline integration tests
 
 ## Project Workflow
 
-1. **Create Project**: Set up new project folder under `Projects/`
-2. **Gather Data**: Add transcriptomic annotations and DeepSearch results
-3. **Generate Mappings**: Use schema-compliant tools to create mappings
-4. **Validate Results**: Run validation against JSON schema
-5. **Analyze**: Generate suggested analyses for hypothesis testing
+### Setting up a New Project
+
+1. **Create Project Directory**:
+   ```bash
+   mkdir Projects/YourCellType
+   cd Projects/YourCellType
+   ```
+
+2. **Add Required Directories**:
+   ```bash
+   mkdir Annotations DeepSearch_results References Reports Data
+   ```
+
+3. **Add Data Files**:
+   - Place Excel/CSV annotation files in `Annotations/`
+   - Place DeepSearch markdown results in `DeepSearch_results/`
+   - Add any reference PDFs to `References/`
+
+4. **Run Pipeline**:
+   ```bash
+   cd ../..  # Back to SCELLECTOR root
+   python run_pipeline.py YourCellType
+   ```
+
+### Complete Workflow
+
+1. **Literature Search**: Use DeepSearch to gather relevant cell type literature
+2. **Data Preparation**: Extract and format transcriptomic annotations
+3. **Pipeline Execution**: Run 2-agent iterative validation
+4. **Result Review**: Check validation reports and pipeline outputs
+5. **Iteration**: Address any validation issues through additional cycles
+6. **Analysis**: Use suggested analyses for experimental validation
 
 ## Schema Details
 
@@ -157,8 +256,12 @@ See `Schema/celltype_mapping_schema.json` for complete specification.
 ## Requirements
 
 - Python 3.11+
-- jsonschema
-- pytest (for testing)
+- Dependencies managed in `pyproject.toml`:
+  - jsonschema (schema validation)
+  - pytest (testing)
+  - pyyaml (YAML processing)
+  - pandas (data processing)
+  - openpyxl (Excel file support)
 
 ## License
 
