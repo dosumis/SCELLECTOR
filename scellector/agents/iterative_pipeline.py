@@ -18,13 +18,11 @@ from typing import Dict, List, Optional, Tuple
 from datetime import datetime
 from pathlib import Path
 import logging
+
 from .agent_prompts import PromptBuilder
 from .llm_client import AgentLLMClient
-
-# Add after other imports - will need to add to __init__.py
-import sys
-sys.path.append('/Users/do12/Documents/GitHub/SCELLECTOR/src')
-from utils.enhanced_reference_validator import get_enhanced_validated_references
+from ..config.paths import SCELLECTORPaths
+from ..utils.enhanced_reference_validator import get_enhanced_validated_references
 
 logger = logging.getLogger(__name__)
 
@@ -80,10 +78,11 @@ class ValidationResult:
 class GeneratorAgent:
     """Agent responsible for comprehensive mapping generation"""
 
-    def __init__(self, project_path: str, model: str = "claude-3-5-sonnet"):
-        self.project_path = Path(project_path)
-        self.workspace = self.project_path / "Agent_Workspace"
-        self.workspace.mkdir(exist_ok=True)
+    def __init__(self, project_name: str, model: str = "claude-3-5-sonnet"):
+        self.project_name = project_name
+        self.project_path = SCELLECTORPaths.get_project_path(project_name)
+        self.workspace = SCELLECTORPaths.get_project_workspace(project_name)
+        self.workspace.mkdir(parents=True, exist_ok=True)
         self.prompt_builder = PromptBuilder(str(self.project_path))
         self.llm_client = AgentLLMClient(model=model)
 
@@ -138,9 +137,9 @@ class GeneratorAgent:
 **Annotation Files to Validate Against**:
 {project_files_info['annotation_files']}
 
-**Schema File**: {self.project_path.parent.parent}/Schema/celltype_mapping_schema.json
+**Schema File**: {SCELLECTORPaths.get_schemas_dir()}/celltype_mapping_schema.json
 
-**Agent Instructions**: {self.project_path.parent.parent}/AGENT_INSTRUCTIONS.md
+**Agent Instructions**: {SCELLECTORPaths.get_root()}/AGENT_INSTRUCTIONS.md
 
 ## EXECUTION REQUIREMENTS
 
@@ -532,9 +531,10 @@ Your output must be valid JSON following the celltype_mapping_schema.json struct
 class ValidatorAgent:
     """Agent responsible for comprehensive validation and improvement requests"""
 
-    def __init__(self, project_path: str, model: str = "claude-3-5-haiku"):
-        self.project_path = Path(project_path)
-        self.workspace = self.project_path / "Agent_Workspace"
+    def __init__(self, project_name: str, model: str = "claude-3-5-haiku"):
+        self.project_name = project_name
+        self.project_path = SCELLECTORPaths.get_project_path(project_name)
+        self.workspace = SCELLECTORPaths.get_project_workspace(project_name)
         self.annotation_file = self._find_annotation_file()
         self.prompt_builder = PromptBuilder(str(self.project_path))
         self.llm_client = AgentLLMClient(model=model)  # Faster model for validation
@@ -639,11 +639,11 @@ class ValidatorAgent:
 
         try:
             # Load schema
-            schema_path = Path("Schema/celltype_mapping_schema.json")
+            schema_path = SCELLECTORPaths.get_schemas_dir() / "celltype_mapping_schema.json"
             if not schema_path.exists():
                 return {
                     'is_compliant': False,
-                    'schema_issues': ['Schema file not found at Schema/celltype_mapping_schema.json'],
+                    'schema_issues': [f'Schema file not found at {schema_path}'],
                     'validation_attempted': False
                 }
 
@@ -849,12 +849,12 @@ class IterativeValidationPipeline:
                  generator_model: str = "claude-3-5-sonnet",
                  validator_model: str = "claude-3-5-haiku"):
         self.project_name = project_name
-        self.project_path = Path(f"Projects/{project_name}")
+        self.project_path = SCELLECTORPaths.get_project_path(project_name)
         self.max_cycles = max_cycles
 
         # Initialize agents with specified models
-        self.generator_agent = GeneratorAgent(str(self.project_path), model=generator_model)
-        self.validator_agent = ValidatorAgent(str(self.project_path), model=validator_model)
+        self.generator_agent = GeneratorAgent(self.project_name, model=generator_model)
+        self.validator_agent = ValidatorAgent(self.project_name, model=validator_model)
 
         # Track pipeline state
         self.cycle_results = []

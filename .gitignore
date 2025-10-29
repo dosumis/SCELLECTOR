@@ -1,3 +1,10 @@
+# Project Specific
+
+/data/Projects/*/Data/*
+/data/Projects/*/Agent_workspace/*
+/data/Projects/*/References/*
+/data/Projects/*/Reports/*
+
 .env
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -204,3 +211,9 @@ Projects/*/Data/
 !References/*.json
 !References/*.yaml
 !References/*.yml
+# SCELLECTOR project data directories
+data/projects/*/Data/
+*.h5
+*.h5ad
+*.csv.gz
+*.txt.gz

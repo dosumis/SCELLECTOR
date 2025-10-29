@@ -1,0 +1,32 @@
+{
+  "cluster_id": 5218,
+  "markers": [
+    "Myoc",
+    "Lhx2",
+    "Kcne1l",
+    "Alpk1",
+    "Gfap",
+    "Sema5a",
+    "Adamts9",
+    "Pdzrn3",
+    "Aldh1a1"
+  ],
+  "neurotransmitter": null,
+  "neuropeptides": [],
+  "anatomical_regions": [
+    {
+      "region_name": "CTX",
+      "percentage": null
+    },
+    {
+      "region_name": "pia",
+      "percentage": null
+    },
+    {
+      "region_name": "sparse",
+      "percentage": null
+    }
+  ],
+  "annotation_source": "WMB_Astrocytes.xlsx",
+  "validation_timestamp": "2025-10-27T11:08:29.248187Z"
+}

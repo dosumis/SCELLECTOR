@@ -14,10 +14,10 @@ import os
 import sys
 from pathlib import Path
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+# Add package to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from utils.schema_validator import (
+from scellector.utils.schema_validator import (
     CellTypeMappingValidator,
     ValidationError,
     load_and_validate_mapping,
@@ -34,7 +34,7 @@ class TestSchemaWithRealData:
     def setup_method(self):
         """Setup test environment."""
         self.current_dir = Path(__file__).parent
-        self.schema_path = self.current_dir.parent / "Schema" / "celltype_mapping_schema.json"
+        self.schema_path = self.current_dir.parent.parent / "scellector" / "config" / "schemas" / "celltype_mapping_schema.json"
         self.mock_data_path = self.current_dir / "test_data" / "mock_mappings.json"
 
     def test_schema_file_exists(self):

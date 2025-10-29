@@ -1,0 +1,26 @@
+{
+  "cluster_id": 5231,
+  "markers": [
+    "Gja1",
+    "Chrdl1",
+    "Ano1",
+    "Il33",
+    "Grin2c",
+    "Hs3st3b1",
+    "Pdgfd"
+  ],
+  "neurotransmitter": null,
+  "neuropeptides": [],
+  "anatomical_regions": [
+    {
+      "region_name": "MOB",
+      "percentage": null
+    },
+    {
+      "region_name": "mi",
+      "percentage": null
+    }
+  ],
+  "annotation_source": "WMB_Astrocytes.xlsx",
+  "validation_timestamp": "2025-10-27T11:08:29.248457Z"
+}

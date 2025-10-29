@@ -13,11 +13,11 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+# Add package to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from llm_config import get_model_config, list_configs, setup_info, check_api_keys
-from agents.iterative_pipeline import run_mapping_pipeline
+from scellector.agents import IterativeValidationPipeline
 
 def main():
     parser = argparse.ArgumentParser(

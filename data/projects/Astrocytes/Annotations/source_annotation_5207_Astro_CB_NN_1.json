@@ -1,0 +1,23 @@
+{
+  "cluster_id": 5207,
+  "markers": [
+    "Dao",
+    "Efemp1",
+    "Aqp4",
+    "Cyp26b1",
+    "Dach1",
+    "Aldh1a1"
+  ],
+  "neurotransmitter": null,
+  "neuropeptides": [
+    "Agt"
+  ],
+  "anatomical_regions": [
+    {
+      "region_name": "CB",
+      "percentage": null
+    }
+  ],
+  "annotation_source": "WMB_Astrocytes.xlsx",
+  "validation_timestamp": "2025-10-27T11:08:29.247199Z"
+}
