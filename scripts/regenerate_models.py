@@ -16,15 +16,20 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)
 
 # Configuration
-SCHEMA_DIR = Path("Schema")
-AGENTS_DIR = Path("src/agents")
+SCHEMA_DIR = Path("scellector/config/schemas")
+AGENTS_DIR = Path("scellector/agents")
 
 # Schema to model mappings
 SCHEMA_MAPPINGS = [
     {
         "schema": SCHEMA_DIR / "celltype_mapping_schema.json",
         "output": AGENTS_DIR / "biology_models.py",
-        "description": "Biology/cell type mapping models"
+        "description": "Biology/cell type mapping models (T-type first)"
+    },
+    {
+        "schema": SCHEMA_DIR / "classical_first_mapping_schema.json",
+        "output": AGENTS_DIR / "classical_first_models.py",
+        "description": "Classical-first cell type mapping models"
     },
     {
         "schema": SCHEMA_DIR / "agent_workspace_schema.json",
@@ -120,10 +125,10 @@ def validate_generated_models():
     """Validate that generated models can be imported"""
     logger.info("Validating generated models...")
 
-    # Add src to path for imports
-    src_path = Path("src").resolve()
-    if str(src_path) not in sys.path:
-        sys.path.insert(0, str(src_path))
+    # Add scellector to path for imports
+    scellector_path = Path("scellector").resolve()
+    if str(scellector_path) not in sys.path:
+        sys.path.insert(0, str(scellector_path))
 
     validation_results = []
 
@@ -133,6 +138,9 @@ def validate_generated_models():
             # Try to import the generated module
             if model_name == "biology_models":
                 from agents import biology_models
+                logger.info(f"✅ {model_name}: Import successful")
+            elif model_name == "classical_first_models":
+                from agents import classical_first_models
                 logger.info(f"✅ {model_name}: Import successful")
             elif model_name == "workspace_models":
                 from agents import workspace_models

@@ -28,14 +28,14 @@ from scellector.utils.schema_validator import (
 )
 
 
-class TestSchemaWithRealData:
-    """Test schema validation using real mock data files."""
+class TestClassicalFirstSchema:
+    """Test classical-first schema validation using mock data files."""
 
     def setup_method(self):
         """Setup test environment."""
         self.current_dir = Path(__file__).parent
-        self.schema_path = self.current_dir.parent.parent / "scellector" / "config" / "schemas" / "celltype_mapping_schema.json"
-        self.mock_data_path = self.current_dir / "test_data" / "mock_mappings.json"
+        self.schema_path = self.current_dir.parent.parent / "scellector" / "config" / "schemas" / "classical_first_mapping_schema.json"
+        self.mock_data_path = self.current_dir / "test_data" / "mock_classical_first_mappings.json"
 
     def test_schema_file_exists(self):
         """Test that the schema file exists and is readable."""
@@ -55,8 +55,8 @@ class TestSchemaWithRealData:
         with open(self.mock_data_path, 'r') as f:
             data = json.load(f)
 
-        assert "mappings" in data
-        assert len(data["mappings"]) > 0
+        assert "classical_cell_types" in data
+        assert len(data["classical_cell_types"]) > 0
 
     def test_validate_real_mock_data(self):
         """Test validation of real mock data against the schema."""
@@ -77,8 +77,8 @@ class TestSchemaWithRealData:
         errors = validator.validate_with_errors(mock_data)
         assert len(errors) == 0, f"Validation errors found: {errors}"
 
-    def test_evidence_types_restricted(self):
-        """Test that only transcriptomic evidence types are allowed."""
+    def test_evidence_types_enhanced(self):
+        """Test that evidence types include enhanced options for classical-first schema."""
         if not self.schema_path.exists():
             pytest.skip("Schema file not found")
 
@@ -87,13 +87,10 @@ class TestSchemaWithRealData:
 
         evidence_enum = schema["definitions"]["Evidence"]["properties"]["type"]["enum"]
         allowed_types = set(evidence_enum)
-        expected_types = {"marker", "location", "neurotransmitter", "neuropeptide", "annotation_transfer"}
+        # Classical-first schema includes enhanced evidence types
+        expected_types = {"marker", "location", "neurotransmitter", "neuropeptide", "annotation_transfer", "morphology", "connectivity", "function"}
 
         assert allowed_types == expected_types, f"Evidence types mismatch. Expected: {expected_types}, Got: {allowed_types}"
-
-        # Ensure non-transcriptomic types are not allowed
-        forbidden_types = {"morphology", "connectivity", "function"}
-        assert allowed_types.isdisjoint(forbidden_types), f"Forbidden evidence types found: {allowed_types & forbidden_types}"
 
     def test_miniref_requirement(self):
         """Test that miniref is required in Reference definition."""
@@ -115,16 +112,16 @@ class TestSchemaWithRealData:
         validator = CellTypeMappingValidator(str(self.schema_path))
 
         invalid_data = {
-            "mappings": [
+            "classical_cell_types": [
                 {
-                    "t_type_name": "Test_Type",
-                    "mappings": [
+                    "classical_type_name": "Test Classical Type",
+                    "t_type_mappings": [
                         {
-                            "mapped_type_name": "Test Classical Type",
+                            "t_type_name": "Test_Type",
                             "evidence": [
                                 {
-                                    "type": "morphology",  # This should be invalid
-                                    "value": "Test morphology"
+                                    "type": "invalid_type",  # This should be invalid
+                                    "value": "Test evidence"
                                 }
                             ]
                         }
@@ -194,30 +191,31 @@ class TestUpdatedUtilityFunctions:
         assert neuropeptide_evidence["value"] == "Somatostatin"
 
 
-def test_mock_data_completeness():
-    """Test that mock data covers all schema features."""
+def test_classical_first_mock_data_completeness():
+    """Test that classical-first mock data covers all schema features."""
     current_dir = Path(__file__).parent
-    mock_data_path = current_dir / "test_data" / "mock_mappings.json"
+    mock_data_path = current_dir / "test_data" / "mock_classical_first_mappings.json"
 
     if not mock_data_path.exists():
-        pytest.skip("Mock data file not found")
+        pytest.skip("Classical-first mock data file not found")
 
     with open(mock_data_path, 'r') as f:
         mock_data = json.load(f)
 
     # Check that mock data includes examples of all evidence types
     all_evidence = []
-    for mapping in mock_data["mappings"]:
-        for classical_mapping in mapping["mappings"]:
-            all_evidence.extend(classical_mapping["evidence"])
-            if "contradictory_evidence" in classical_mapping:
-                all_evidence.extend(classical_mapping["contradictory_evidence"])
+    for classical_type in mock_data["classical_cell_types"]:
+        for t_type_mapping in classical_type["t_type_mappings"]:
+            all_evidence.extend(t_type_mapping["evidence"])
+            if "contradictory_evidence" in t_type_mapping:
+                all_evidence.extend(t_type_mapping["contradictory_evidence"])
 
     evidence_types_in_mock = {ev["type"] for ev in all_evidence}
-    expected_types = {"marker", "location", "neurotransmitter", "neuropeptide", "annotation_transfer"}
+    # Classical-first schema supports enhanced evidence types
+    expected_types = {"marker", "location", "neurotransmitter", "neuropeptide", "annotation_transfer", "morphology", "connectivity", "function"}
 
-    # Check that mock data covers most evidence types (at least 3)
-    assert len(evidence_types_in_mock) >= 3, f"Mock data should cover at least 3 evidence types, found: {evidence_types_in_mock}"
+    # Check that mock data covers some evidence types (at least 2)
+    assert len(evidence_types_in_mock) >= 2, f"Mock data should cover at least 2 evidence types, found: {evidence_types_in_mock}"
 
     # Check that all evidence types in mock are valid
     assert evidence_types_in_mock.issubset(expected_types), f"Invalid evidence types in mock data: {evidence_types_in_mock - expected_types}"

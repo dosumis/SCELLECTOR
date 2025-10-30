@@ -31,6 +31,153 @@ logger = logging.getLogger(__name__)
 T = TypeVar('T', bound=BaseModel)
 
 
+class TokenReporter:
+    """
+    Utility class for generating formatted token usage and cost reports
+    """
+
+    @staticmethod
+    def format_periodic_report(client: 'AgentLLMClient', operation_name: str = "Operation") -> str:
+        """
+        Generate a formatted periodic report for display during pipeline execution
+
+        Args:
+            client: LLM client with usage data
+            operation_name: Name of the current operation
+
+        Returns:
+            Formatted report string
+        """
+        breakdown = client.get_detailed_cost_breakdown()
+        tokens = breakdown["tokens"]
+        costs = breakdown["costs_usd"]
+        cache_eff = breakdown["cache_efficiency"]
+
+        # Latest call info
+        latest_call = breakdown["call_history"][-1] if breakdown["call_history"] else None
+
+        report = f"""
+📊 {operation_name} Token Usage Report
+{'=' * 50}
+Model: {breakdown['model']}
+Session Calls: {breakdown['call_count']}
+
+💰 COST BREAKDOWN:
+  Fresh Input:  ${costs['fresh_input']:>8.4f} ({tokens['fresh_input']:,} tokens)
+  Cached Input: ${costs['cached_input']:>8.4f} ({tokens['cached_input']:,} tokens)
+  Output:       ${costs['output']:>8.4f} ({tokens['output']:,} tokens)
+  ────────────────────────────────────────
+  Total Cost:   ${costs['total']:>8.4f} ({tokens['total']:,} tokens)
+
+🔄 CACHE EFFICIENCY:
+  Hit Rate: {cache_eff['hit_rate_percent']:>5.1f}%
+  Savings:  ${cache_eff['savings_usd']:>8.4f}
+"""
+
+        if latest_call:
+            report += f"""
+📈 LATEST CALL:
+  Input: {latest_call['input_tokens']:,} (Fresh: {latest_call['fresh_input_tokens']:,}, Cached: {latest_call['cached_input_tokens']:,})
+  Output: {latest_call['output_tokens']:,}
+  Cache Hit Rate: {latest_call['cache_hit_rate']:.1f}%
+"""
+
+        return report
+
+    @staticmethod
+    def format_final_summary(generator_client: 'AgentLLMClient',
+                           validator_client: Optional['AgentLLMClient'] = None,
+                           mappings_count: int = 0) -> str:
+        """
+        Generate a comprehensive final summary report
+
+        Args:
+            generator_client: Generator LLM client
+            validator_client: Optional validator LLM client
+            mappings_count: Number of mappings generated
+
+        Returns:
+            Formatted final summary
+        """
+        gen_breakdown = generator_client.get_detailed_cost_breakdown()
+
+        total_cost = gen_breakdown["costs_usd"]["total"]
+        total_tokens = gen_breakdown["tokens"]["total"]
+
+        if validator_client:
+            val_breakdown = validator_client.get_detailed_cost_breakdown()
+            total_cost += val_breakdown["costs_usd"]["total"]
+            total_tokens += val_breakdown["tokens"]["total"]
+
+        summary = f"""
+🎯 PIPELINE COMPLETION SUMMARY
+{'=' * 60}
+
+💰 TOTAL COST BREAKDOWN:
+"""
+
+        # Generator summary
+        gen_costs = gen_breakdown["costs_usd"]
+        gen_tokens = gen_breakdown["tokens"]
+        gen_cache = gen_breakdown["cache_efficiency"]
+
+        summary += f"""
+🔧 GENERATOR ({gen_breakdown['model']}):
+  Fresh Input:  ${gen_costs['fresh_input']:>8.4f} ({gen_tokens['fresh_input']:,} tokens)
+  Cached Input: ${gen_costs['cached_input']:>8.4f} ({gen_tokens['cached_input']:,} tokens)
+  Output:       ${gen_costs['output']:>8.4f} ({gen_tokens['output']:,} tokens)
+  Cache Hit Rate: {gen_cache['hit_rate_percent']:>5.1f}%
+  Subtotal:     ${gen_costs['total']:>8.4f}
+"""
+
+        # Validator summary (if present)
+        if validator_client:
+            val_costs = val_breakdown["costs_usd"]
+            val_tokens = val_breakdown["tokens"]
+            val_cache = val_breakdown["cache_efficiency"]
+
+            summary += f"""
+🔍 VALIDATOR ({val_breakdown['model']}):
+  Fresh Input:  ${val_costs['fresh_input']:>8.4f} ({val_tokens['fresh_input']:,} tokens)
+  Cached Input: ${val_costs['cached_input']:>8.4f} ({val_tokens['cached_input']:,} tokens)
+  Output:       ${val_costs['output']:>8.4f} ({val_tokens['output']:,} tokens)
+  Cache Hit Rate: {val_cache['hit_rate_percent']:>5.1f}%
+  Subtotal:     ${val_costs['total']:>8.4f}
+"""
+
+        summary += f"""
+──────────────────────────────────────────────────
+💵 TOTAL SESSION COST: ${total_cost:>8.4f} ({total_tokens:,} tokens)
+"""
+
+        # Performance metrics
+        if mappings_count > 0:
+            cost_per_mapping = total_cost / mappings_count
+            summary += f"""
+📊 PERFORMANCE METRICS:
+  Mappings Generated: {mappings_count:,}
+  Cost per Mapping:   ${cost_per_mapping:>8.4f}
+  Total API Calls:    {gen_breakdown['call_count']}{'+ ' + str(val_breakdown['call_count']) if validator_client else ''}
+"""
+
+        # Optimization suggestions
+        overall_cache_rate = (gen_cache['hit_rate_percent'] + (val_cache['hit_rate_percent'] if validator_client else 0)) / (2 if validator_client else 1)
+
+        summary += f"""
+💡 OPTIMIZATION SUGGESTIONS:
+"""
+        if overall_cache_rate < 20:
+            summary += "  • Consider longer contexts to improve cache hit rates\n"
+        if overall_cache_rate > 50:
+            summary += "  • Excellent cache efficiency! Cost savings achieved.\n"
+
+        total_savings = gen_cache['savings_usd'] + (val_cache['savings_usd'] if validator_client else 0)
+        if total_savings > 0:
+            summary += f"  • Cache savings: ${total_savings:.4f} (vs no caching)\n"
+
+        return summary
+
+
 class LLMConfig:
     """Configuration for LLM models and providers"""
 
@@ -53,7 +200,7 @@ class LLMConfig:
     }
 
     # Default models for quick switching
-    DEFAULT_GENERATION_MODEL = "claude-3-5-sonnet"
+    DEFAULT_GENERATION_MODEL = "gpt-5"
     DEFAULT_VALIDATION_MODEL = "claude-3-5-haiku"  # Faster for validation tasks
 
     # Model-specific parameters
@@ -114,13 +261,16 @@ class AgentLLMClient:
             "max_tokens": 16000
         })
 
-        # Initialize token tracking
+        # Initialize enhanced token tracking
         self.session_tokens = {
             "total_input_tokens": 0,
+            "total_fresh_input_tokens": 0,
+            "total_cached_input_tokens": 0,
             "total_output_tokens": 0,
             "total_tokens": 0,
             "call_count": 0,
-            "session_start": datetime.now().isoformat()
+            "session_start": datetime.now().isoformat(),
+            "call_history": []  # Store per-call details for reporting
         }
 
     def _set_api_key(self, api_key: str, provider: str):
@@ -162,7 +312,7 @@ class AgentLLMClient:
         return prepared_params
 
     def _track_token_usage(self, response: Any):
-        """Track token usage from LLM response"""
+        """Track token usage from LLM response with cached token detection"""
         try:
             # Try to access usage data from the response
             # Different response formats possible depending on provider/method
@@ -177,21 +327,59 @@ class AgentLLMClient:
                 usage_data = response.usage
 
             if usage_data:
-                # Extract token counts
+                # Extract basic token counts
                 input_tokens = getattr(usage_data, 'prompt_tokens', 0) or getattr(usage_data, 'input_tokens', 0)
                 output_tokens = getattr(usage_data, 'completion_tokens', 0) or getattr(usage_data, 'output_tokens', 0)
                 total_tokens = getattr(usage_data, 'total_tokens', input_tokens + output_tokens)
 
+                # Extract cached token information (provider-specific)
+                cached_tokens = 0
+                fresh_input_tokens = input_tokens
+
+                # OpenAI format: cached_tokens in prompt_tokens_details
+                if hasattr(usage_data, 'prompt_tokens_details'):
+                    prompt_details = usage_data.prompt_tokens_details
+                    if hasattr(prompt_details, 'cached_tokens'):
+                        cached_tokens = prompt_details.cached_tokens or 0
+                        fresh_input_tokens = input_tokens - cached_tokens
+
+                # Anthropic format: cache_creation_input_tokens, cache_read_input_tokens
+                elif hasattr(usage_data, 'cache_creation_input_tokens') or hasattr(usage_data, 'cache_read_input_tokens'):
+                    cache_creation = getattr(usage_data, 'cache_creation_input_tokens', 0) or 0
+                    cache_read = getattr(usage_data, 'cache_read_input_tokens', 0) or 0
+                    cached_tokens = cache_read
+                    # For Anthropic, fresh tokens include cache creation + normal input
+                    fresh_input_tokens = input_tokens - cache_read
+
+                # Create call record
+                call_record = {
+                    "timestamp": datetime.now().isoformat(),
+                    "model": self.model,
+                    "input_tokens": input_tokens,
+                    "fresh_input_tokens": fresh_input_tokens,
+                    "cached_input_tokens": cached_tokens,
+                    "output_tokens": output_tokens,
+                    "total_tokens": total_tokens,
+                    "cache_hit_rate": (cached_tokens / input_tokens * 100) if input_tokens > 0 else 0
+                }
+
                 # Update session totals
                 self.session_tokens["total_input_tokens"] += input_tokens
+                self.session_tokens["total_fresh_input_tokens"] += fresh_input_tokens
+                self.session_tokens["total_cached_input_tokens"] += cached_tokens
                 self.session_tokens["total_output_tokens"] += output_tokens
                 self.session_tokens["total_tokens"] += total_tokens
                 self.session_tokens["call_count"] += 1
+                self.session_tokens["call_history"].append(call_record)
 
-                logger.info(f"Token usage - Input: {input_tokens}, Output: {output_tokens}, Total: {total_tokens}")
+                # Enhanced logging
+                cache_rate = (cached_tokens / input_tokens * 100) if input_tokens > 0 else 0
+                logger.info(f"Token usage - Input: {input_tokens} (Fresh: {fresh_input_tokens}, Cached: {cached_tokens}), "
+                           f"Output: {output_tokens}, Cache hit rate: {cache_rate:.1f}%")
                 logger.info(f"Session totals - Input: {self.session_tokens['total_input_tokens']}, "
+                           f"Fresh: {self.session_tokens['total_fresh_input_tokens']}, "
+                           f"Cached: {self.session_tokens['total_cached_input_tokens']}, "
                            f"Output: {self.session_tokens['total_output_tokens']}, "
-                           f"Total: {self.session_tokens['total_tokens']}, "
                            f"Calls: {self.session_tokens['call_count']}")
             else:
                 logger.debug("No usage data available in response")
@@ -207,10 +395,13 @@ class AgentLLMClient:
         """Reset session token counters"""
         self.session_tokens = {
             "total_input_tokens": 0,
+            "total_fresh_input_tokens": 0,
+            "total_cached_input_tokens": 0,
             "total_output_tokens": 0,
             "total_tokens": 0,
             "call_count": 0,
-            "session_start": datetime.now().isoformat()
+            "session_start": datetime.now().isoformat(),
+            "call_history": []
         }
 
     def generate_structured_response(self,
@@ -322,6 +513,48 @@ Be thorough but fair in your evaluation."""
             **kwargs
         )
 
+    def generate_text(self, prompt: str, **kwargs) -> str:
+        """
+        Simple text generation for basic testing and simple queries
+
+        Args:
+            prompt: Input prompt text
+            **kwargs: Additional parameters for the model
+
+        Returns:
+            Generated text response
+        """
+        messages = [{"role": "user", "content": prompt}]
+
+        # Merge parameters with model-specific handling
+        params = self._prepare_model_params({**self.model_params, **kwargs})
+
+        try:
+            logger.info(f"Generating simple text with {self.full_model_name}")
+            logger.debug(f"Prompt: {prompt[:100]}...")
+
+            # Use litellm directly for simple text generation (not instructor)
+            import litellm
+            response = litellm.completion(
+                model=self.full_model_name,
+                messages=messages,
+                **params
+            )
+
+            # Track token usage if available
+            self._track_token_usage(response)
+
+            # Extract text content
+            text_response = response.choices[0].message.content
+            logger.info(f"Generated text response ({len(text_response)} chars)")
+
+            return text_response
+
+        except Exception as e:
+            logger.error(f"Text generation failed: {e}")
+            logger.error(f"Model: {self.full_model_name}")
+            raise
+
     def estimate_cost(self, prompt: str, response_model: Type[BaseModel]) -> Dict[str, float]:
         """
         Estimate cost for generation (approximate)
@@ -340,18 +573,40 @@ Be thorough but fair in your evaluation."""
         # Estimate output tokens based on model complexity
         output_tokens = 1000  # Conservative estimate for cell type mappings
 
-        # Rough cost estimates (as of 2024, subject to change)
-        cost_per_1k_tokens = {
-            "claude-3-5-sonnet": {"input": 0.003, "output": 0.015},
-            "claude-3-5-haiku": {"input": 0.00025, "output": 0.00125},
-            "gpt-4": {"input": 0.03, "output": 0.06},
-            "gpt-3.5-turbo": {"input": 0.0005, "output": 0.0015},
+        # Updated pricing (per 1M tokens, as of 2024/2025)
+        cost_per_1m_tokens = {
+            "gpt-5": {
+                "input": 1.25,          # $1.250 / 1M tokens
+                "cached_input": 0.125,  # $0.125 / 1M tokens (90% discount)
+                "output": 10.0          # $10.000 / 1M tokens
+            },
+            "gpt-4": {
+                "input": 30.0,
+                "cached_input": 15.0,   # 50% discount (estimated)
+                "output": 60.0
+            },
+            "gpt-3.5-turbo": {
+                "input": 0.5,
+                "cached_input": 0.25,   # 50% discount (estimated)
+                "output": 1.5
+            },
+            "claude-3-5-sonnet": {
+                "input": 3.0,
+                "cached_input": 0.3,    # 90% discount (estimated)
+                "output": 15.0
+            },
+            "claude-3-5-haiku": {
+                "input": 0.25,
+                "cached_input": 0.025,  # 90% discount (estimated)
+                "output": 1.25
+            }
         }
 
-        rates = cost_per_1k_tokens.get(self.model, {"input": 0.001, "output": 0.002})
+        rates = cost_per_1m_tokens.get(self.model, {"input": 1.0, "cached_input": 0.5, "output": 2.0})
 
-        input_cost = (input_tokens / 1000) * rates["input"]
-        output_cost = (output_tokens / 1000) * rates["output"]
+        # For estimation, assume no caching (conservative estimate)
+        input_cost = (input_tokens / 1_000_000) * rates["input"]
+        output_cost = (output_tokens / 1_000_000) * rates["output"]
         total_cost = input_cost + output_cost
 
         return {
@@ -360,7 +615,97 @@ Be thorough but fair in your evaluation."""
             "input_cost_usd": round(input_cost, 6),
             "output_cost_usd": round(output_cost, 6),
             "total_cost_usd": round(total_cost, 6),
-            "model": self.model
+            "model": self.model,
+            "note": "Estimate assumes no caching - actual costs may be lower"
+        }
+
+    def get_detailed_cost_breakdown(self) -> Dict[str, Any]:
+        """
+        Calculate detailed cost breakdown based on actual usage with cache information
+
+        Returns:
+            Detailed cost analysis including cached vs fresh input costs
+        """
+        # Updated pricing (per 1M tokens, as of 2024/2025)
+        cost_per_1m_tokens = {
+            "gpt-5": {
+                "input": 1.25,          # $1.250 / 1M tokens
+                "cached_input": 0.125,  # $0.125 / 1M tokens (90% discount)
+                "output": 10.0          # $10.000 / 1M tokens
+            },
+            "gpt-4": {
+                "input": 30.0,
+                "cached_input": 15.0,   # 50% discount (estimated)
+                "output": 60.0
+            },
+            "gpt-3.5-turbo": {
+                "input": 0.5,
+                "cached_input": 0.25,   # 50% discount (estimated)
+                "output": 1.5
+            },
+            "claude-3-5-sonnet": {
+                "input": 3.0,
+                "cached_input": 0.3,    # 90% discount (estimated)
+                "output": 15.0
+            },
+            "claude-3-5-haiku": {
+                "input": 0.25,
+                "cached_input": 0.025,  # 90% discount (estimated)
+                "output": 1.25
+            }
+        }
+
+        rates = cost_per_1m_tokens.get(self.model, {"input": 1.0, "cached_input": 0.5, "output": 2.0})
+
+        # Calculate costs based on actual usage
+        fresh_input_cost = (self.session_tokens["total_fresh_input_tokens"] / 1_000_000) * rates["input"]
+        cached_input_cost = (self.session_tokens["total_cached_input_tokens"] / 1_000_000) * rates["cached_input"]
+        output_cost = (self.session_tokens["total_output_tokens"] / 1_000_000) * rates["output"]
+        total_cost = fresh_input_cost + cached_input_cost + output_cost
+
+        # Calculate cache efficiency
+        total_input = self.session_tokens["total_input_tokens"]
+        cached_input = self.session_tokens["total_cached_input_tokens"]
+        cache_hit_rate = (cached_input / total_input * 100) if total_input > 0 else 0
+
+        # Calculate savings from caching
+        cost_without_cache = (total_input / 1_000_000) * rates["input"]
+        savings = cost_without_cache - (fresh_input_cost + cached_input_cost)
+
+        return {
+            "model": self.model,
+            "session_start": self.session_tokens["session_start"],
+            "call_count": self.session_tokens["call_count"],
+
+            # Token counts
+            "tokens": {
+                "total_input": self.session_tokens["total_input_tokens"],
+                "fresh_input": self.session_tokens["total_fresh_input_tokens"],
+                "cached_input": self.session_tokens["total_cached_input_tokens"],
+                "output": self.session_tokens["total_output_tokens"],
+                "total": self.session_tokens["total_tokens"]
+            },
+
+            # Cost breakdown
+            "costs_usd": {
+                "fresh_input": round(fresh_input_cost, 6),
+                "cached_input": round(cached_input_cost, 6),
+                "output": round(output_cost, 6),
+                "total": round(total_cost, 6)
+            },
+
+            # Cache efficiency
+            "cache_efficiency": {
+                "hit_rate_percent": round(cache_hit_rate, 1),
+                "savings_usd": round(savings, 6),
+                "cost_without_cache_usd": round(cost_without_cache, 6)
+            },
+
+            # Pricing rates used
+            "rates_per_1m_tokens": rates,
+
+            # Per-call history
+            "call_history": self.session_tokens["call_history"]
         }
 
     def get_available_models(self) -> Dict[str, str]:

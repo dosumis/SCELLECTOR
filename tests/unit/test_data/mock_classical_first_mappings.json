@@ -1,0 +1,161 @@
+{
+  "classical_cell_types": [
+    {
+      "classical_type_name": "Fibrous Astrocyte",
+      "synonyms": ["White matter astrocyte", "Fibrous glial cell"],
+      "classical_type_description": {
+        "morphology": "Star-shaped cell with long, thin, relatively unbranched processes",
+        "anatomical_location": "Predominantly in white matter tracts throughout CNS",
+        "functional_properties": "Structural support, myelination support, ionic homeostasis",
+        "classical_markers": [
+          {
+            "marker_name": "GFAP",
+            "marker_type": "protein",
+            "expression_pattern": "High expression in processes and cell body"
+          }
+        ],
+        "supporting_references": [
+          {
+            "miniref": "Sofroniew et al., 2010",
+            "title": "Astrocytes: biology and pathology",
+            "authors": "Sofroniew, M.V. & Vinters, H.V.",
+            "pmid": "20108264",
+            "doi": "10.1007/s00401-009-0619-8",
+            "year": 2010,
+            "journal": "Acta Neuropathologica"
+          }
+        ]
+      },
+      "literature_sources": [
+        {
+          "miniref": "Sofroniew et al., 2010"
+        }
+      ],
+      "t_type_mappings": [
+        {
+          "t_type_name": "5207 Astro-CB NN_1",
+          "t_type_id": "5207",
+          "source_annotation": {
+            "cluster_id": 5207,
+            "markers": ["Dao", "Efemp1", "Aqp4", "Cyp26b1", "Dach1"],
+            "neurotransmitter": null,
+            "neuropeptides": ["Agt"],
+            "anatomical_regions": [
+              {
+                "region_name": "CB",
+                "percentage": 65.0
+              },
+              {
+                "region_name": "NA",
+                "percentage": 34.0
+              }
+            ],
+            "annotation_source": "WMB_Astrocytes.xlsx",
+            "validation_timestamp": "2023-10-30T10:00:00Z"
+          },
+          "mapping_confidence": "high",
+          "evidence": [
+            {
+              "type": "marker",
+              "value": "Aqp4",
+              "evidence_strength": "strong",
+              "source_validation": {
+                "validated": true,
+                "validation_method": "exact_match",
+                "source_field": "markers"
+              },
+              "supporting_references": [
+                {
+                  "miniref": "Nielsen et al., 1997"
+                }
+              ]
+            },
+            {
+              "type": "location",
+              "value": "CB",
+              "evidence_strength": "strong",
+              "source_validation": {
+                "validated": true,
+                "validation_method": "exact_match",
+                "source_field": "anatomical_regions"
+              }
+            }
+          ],
+          "further_analysis": [
+            {
+              "analysis_description": "Compare AQP4 expression levels between this T-type and known fibrous astrocyte markers",
+              "supporting_results": "High correlation (>0.7) with established fibrous astrocyte expression profile",
+              "contradicting_results": "Low correlation (<0.3) or absence of key fibrous astrocyte markers",
+              "analysis_type": "marker_correlation"
+            }
+          ]
+        }
+      ],
+      "extraction_metadata": {
+        "extraction_sources": ["OPENAI_ds_Astrocytes_wmb.md", "Perplexity_ds_astrocytes_markers.md"],
+        "extraction_confidence": "high",
+        "extraction_timestamp": "2023-10-30T09:00:00Z",
+        "extraction_agent": "DeepSearchExtractionAgent v1.0"
+      }
+    },
+    {
+      "classical_type_name": "Protoplasmic Astrocyte",
+      "synonyms": ["Gray matter astrocyte", "Protoplasmic glial cell"],
+      "classical_type_description": {
+        "morphology": "Bushy, highly branched processes with complex territorial domains",
+        "anatomical_location": "Gray matter, particularly around synapses and blood vessels",
+        "functional_properties": "Synaptic modulation, neurotransmitter uptake, metabolic support",
+        "supporting_references": [
+          {
+            "miniref": "Bushong et al., 2002"
+          }
+        ]
+      },
+      "literature_sources": [
+        {
+          "miniref": "Bushong et al., 2002"
+        }
+      ],
+      "t_type_mappings": [
+        {
+          "t_type_name": "5208 Astro-CB NN_2",
+          "t_type_id": "5208",
+          "source_annotation": {
+            "cluster_id": 5208,
+            "markers": ["S100b", "Gfap", "Aldh1l1"],
+            "annotation_source": "WMB_Astrocytes.xlsx",
+            "validation_timestamp": "2023-10-30T10:00:00Z"
+          },
+          "mapping_confidence": "medium",
+          "evidence": [
+            {
+              "type": "marker",
+              "value": "S100b",
+              "evidence_strength": "moderate",
+              "source_validation": {
+                "validated": true,
+                "validation_method": "exact_match",
+                "source_field": "markers"
+              }
+            }
+          ]
+        }
+      ],
+      "extraction_metadata": {
+        "extraction_sources": ["Perplexity_ds_astrocytes_transcriptomics_data.md"],
+        "extraction_confidence": "medium",
+        "extraction_timestamp": "2023-10-30T09:00:00Z",
+        "extraction_agent": "DeepSearchExtractionAgent v1.0"
+      }
+    }
+  ],
+  "metadata": {
+    "project_name": "Astrocytes",
+    "creation_timestamp": "2023-10-30T10:00:00Z",
+    "pipeline_version": "1.0.0",
+    "total_classical_types": 2,
+    "total_t_type_mappings": 2,
+    "extraction_agent_version": "1.0.0",
+    "synthesis_agent_version": "1.0.0"
+  }
+}
